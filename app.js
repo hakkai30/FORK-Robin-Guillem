@@ -1,6 +1,6 @@
-const form = document.getElementById('formulario-tareas');
-const input = document.querySelector('#formulario-tareas input[type="text"]');
-const taskList = document.getElementById('lista-tareas');
+const form = document.getElementById('todo-form');
+const input = document.getElementById('task-input');
+const taskList = document.getElementById('task-list');
 const clearAllBtn = document.getElementById('clear-all');
 
 let tasks = [];
@@ -21,7 +21,6 @@ function afegirTasca(e) {
     tasks.push(task);
     renderTasks();
     input.value = '';
-    input.focus();
 }
 
 function renderTasks() {
@@ -31,12 +30,10 @@ function renderTasks() {
         const li = document.createElement('li');
         li.dataset.id = task.id;
 
+        if (task.completed) li.classList.add('completed');
+
         const spanText = document.createElement('span');
         spanText.textContent = task.text;
-
-        if (task.completed) {
-            li.classList.add('completed');
-        }
 
         const btnComplete = document.createElement('button');
         btnComplete.textContent = task.completed ? 'Desmarcar' : 'Completar';
@@ -46,46 +43,31 @@ function renderTasks() {
         btnDelete.textContent = 'Eliminar';
         btnDelete.classList.add('btn-delete');
 
-        li.appendChild(spanText);
-        li.appendChild(btnComplete);
-        li.appendChild(btnDelete);
-
+        li.append(spanText, btnComplete, btnDelete);
         taskList.appendChild(li);
     });
 }
 
-taskList.addEventListener('click', gestionarClickLista);
-
-function gestionarClickLista(e) {
+taskList.addEventListener('click', e => {
     const li = e.target.closest('li');
     if (!li) return;
 
     const id = Number(li.dataset.id);
 
     if (e.target.classList.contains('btn-complete')) {
-        toggleCompleted(id);
+        tasks = tasks.map(t =>
+            t.id === id ? { ...t, completed: !t.completed } : t
+        );
     }
 
     if (e.target.classList.contains('btn-delete')) {
-        eliminarTasca(id);
+        tasks = tasks.filter(t => t.id !== id);
     }
-}
 
-function toggleCompleted(id) {
-    tasks = tasks.map(task =>
-        task.id === id ? { ...task, completed: !task.completed } : task
-    );
     renderTasks();
-}
+});
 
-function eliminarTasca(id) {
-    tasks = tasks.filter(task => task.id !== id);
+clearAllBtn.addEventListener('click', () => {
+    tasks = [];
     renderTasks();
-}
-
-if (clearAllBtn) {
-    clearAllBtn.addEventListener('click', () => {
-        tasks = [];
-        renderTasks();
-    });
-}
+});
